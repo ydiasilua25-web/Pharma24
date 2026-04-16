@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharma24</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&libraries=places"></script>
+    <style>
+      body { font-family: 'Inter', sans-serif; }
+      @keyframes pulseScale {
+          0% {
+        transform: scale(1);
+        background-color: #16a34a;
+      }
+      50% {
+        transform: scale(1.1);
+       background-color: #f97316;
+      }
+      100% {
+        transform: scale(1);
+        background-color: #16a34a;
+      }
+    }
+
+    .animate-pulse-scale {
+      animation: pulseScale 1s infinite ease-in-out;
+      }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+
+    <header class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto flex items-center justify-between px-6 py-4">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-green-600 rounded flex items-center justify-center text-white font-bold">+</div>
+                <span class="text-xl font-bold text-gray-800">Pharma<span class="text-green-600">24</span></span>
+            </div>
+            <nav class="hidden md:flex gap-8 text-gray-600 bg-linear-to-r from-cyan-500 to-blue-500">
+                <a href="#" class="hover:text-green-600 transition">Accueil</a>
+                <a href="#" class="hover:text-green-600 transition">Services</a>
+                <a href="#" class="hover:text-green-600 transition">À Propos</a>
+                <a href="#" class="hover:text-green-600 transition">Contact</a>
+            </nav>
+            <button class="bg-green-600 text-white px-5 py-2 rounded-lg text-lg font-semibold animate-pulse-scale">
+                Trouver la pharmacie maintenant
+            </button>
+        </div>
+  </header>
+
+    <section class="relative">
+      <div class="absolute inset-0">
+          <img src="Photo pharmacien bg.png" class="w-full h-full object-cover"/>
+          <div class="absolute inset-0 "></div>
+      </div>
+
+      <div class="relative max-w-7xl mx-auto px-6 py-20 grid md:grid-cols-2 items-center gap-10">
+          <div class="animate-fadeIn">
+              <h1 class="text-4xl md:text-5xl font-bold text-green-900 leading-tight mb-4">
+                Trouvez une pharmacie <br/> près de chez vous.
+              </h1>
+              <p class="text-gray-100 font-semibold mb-6">
+                Trouvez en temps réel les pharmacies ouvertes autour de vous, 24h/24 et 7j/7.
+              </p>
+
+              <div class="flex bg-white rounded-xl shadow-lg overflow-hidden w-full max-w-md">
+                <input id="locationInput" type="text" placeholder="Entrez votre emplacement..." class="flex-1 px-4 py-3 outline-none" />
+                <button onclick="findNearbyPharmacies()" class="bg-green-600 text-white px-6 hover:bg-green-700 transition">
+                  Rechercher
+                </button>
+              </div>
+          </div>
+
+          <div class="hidden md:block animate-slideUp">
+              <div id="map" class="w-full h-96 rounded-xl shadow-xl"></div>
+          </div>
+      </div>
+    </section>
+
+
+    <section class="max-w-7xl mx-auto px-6 -mt-12 pb-16 grid md:grid-cols-3 gap-6">
+        <div class="bg-white p-6 rounded-xl shadow hover:shadow-xl transition transform hover:-translate-y-2">
+            <div class="text-green-600 text-3xl mb-4">⏰</div>
+            <h3 class="font-semibold text-lg mb-2">Ouvert 24/7</h3>
+            <p class="text-gray-600">Trouvez des pharmacies ouvertes en permanence.</p>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl shadow hover:shadow-xl transition transform hover:-translate-y-2">
+            <div class="text-green-600 text-3xl mb-4">📍</div>
+            <h3 class="font-semibold text-lg mb-2">Pharmacies de Garde</h3>
+            <p class="text-gray-600">Localisez les pharmacies de garde proches.</p>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl shadow hover:shadow-xl transition transform hover:-translate-y-2">
+            <div class="text-green-600 text-3xl mb-4">🚚</div>
+            <h3 class="font-semibold text-lg mb-2">Livraison Rapide</h3>
+            <p class="text-gray-600">Recevez vos médicaments à domicile rapidement.</p>
+        </div>
+    </section>
+
+  <!-- Animations -->
+  <style>
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(50px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeIn { animation: fadeIn 1s ease-out; }
+    .animate-slideUp { animation: slideUp 1.2s ease-out; }
+  </style>
+
+  <!-- Google Maps Script -->
+  <script>
+    let map;
+    let service;
+
+    function initMap(lat = 48.8566, lng = 2.3522) {
+      const location = new google.maps.LatLng(lat, lng);
+
+      map = new google.maps.Map(document.getElementById("map"), {
+        center: location,
+        zoom: 14,
+      });
+
+      service = new google.maps.places.PlacesService(map);
+    }
+
+    function findNearbyPharmacies() {
+      const input = document.getElementById("locationInput").value;
+
+      const geocoder = new google.maps.Geocoder();
+
+      geocoder.geocode({ address: input }, (results, status) => {
+        if (status === "OK") {
+          const location = results[0].geometry.location;
+          map.setCenter(location);
+
+          const request = {
+            location: location,
+            radius: 2000,
+            type: ["pharmacy"],
+          };
+
+          service.nearbySearch(request, (results, status) => {
+            if (status === google.maps.places.PlacesServiceStatus.OK) {
+              results.forEach(place => {
+                new google.maps.Marker({
+                  map,
+                  position: place.geometry.location,
+                  title: place.name,
+                });
+              });
+            }
+          });
+        }
+      });
+    }
+
+    window.onload = () => {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          initMap(position.coords.latitude, position.coords.longitude);
+        },
+        () => initMap()
+      );
+    };
+  </script>
+
+</body>
+</html>
